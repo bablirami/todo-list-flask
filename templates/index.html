@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
+  <style>
+    body{ margin-top:40px }
+    .deadline-overdue{ color:#db2828; font-weight:600; }
+    .muted{ opacity:.7 }
+  </style>
+</head>
+<body>
+<div class="ui container">
+  <h2 class="ui header">To Do</h2>
+
+  <!-- Filters -->
+  <form class="ui form" method="get" action="{{ url_for('home') }}">
+    <div class="fields">
+      <div class="field">
+        <input type="text" name="q" placeholder="Search title..." value="{{ q or '' }}">
+      </div>
+      <div class="field">
+        <select class="ui dropdown" name="status">
+          <option value="all" {{ 'selected' if status=='all' else '' }}>All</option>
+          <option value="open" {{ 'selected' if status=='open' else '' }}>Open</option>
+          <option value="done" {{ 'selected' if status=='done' else '' }}>Done</option>
+        </select>
+      </div>
+      <div class="field">
+        <select class="ui dropdown" name="priority">
+          <option value="">Priority</option>
+          <option value="1" {{ 'selected' if prio==1 else '' }}>Low</option>
+          <option value="2" {{ 'selected' if prio==2 else '' }}>Medium</option>
+          <option value="3" {{ 'selected' if prio==3 else '' }}>High</option>
+        </select>
+      </div>
+      <div class="field">
+        <select class="ui dropdown" name="category">
+          <option value="">Category</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {{ 'selected' if c==category else '' }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <button class="ui blue button">Apply</button>
+      </div>
+      <div class="field">
+        <a class="ui button" href="{{ url_for('home') }}">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Create -->
+  <h4 class="ui header">Create Task</h4>
+  <form class="ui form" action="{{ url_for('add') }}" method="post">
+    <div class="field">
+      <label>Title</label>
+      <input type="text" name="title" placeholder="Enter title..." required>
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea name="description" rows="2" placeholder="Optional"></textarea>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label>Priority</label>
+        <select name="priority" class="ui dropdown">
+          <option value="1">Low</option>
+          <option value="2">Medium</option>
+          <option value="3">High</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Deadline</label>
+        <input type="datetime-local" name="deadline">
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <input type="text" name="category" placeholder="e.g. study, work">
+      </div>
+    </div>
+    <button class="ui green button" type="submit">Add</button>
+  </form>
+
+  <hr/>
+
+  <!-- List -->
+  <div class="ui divided items">
+    {% for t in todos %}
+      <div class="item">
+        <div class="content">
+          <div class="header">
+            {% if t.complete %}<s>{{ t.title }}</s>{% else %}{{ t.title }}{% endif %}
+            {% if t.priority==3 %}<div class="ui red mini label">High</div>
+            {% elif t.priority==2 %}<div class="ui orange mini label">Medium</div>
+            {% else %}<div class="ui grey mini label">Low</div>{% endif %}
+            {% if t.category %}<div class="ui mini label">{{ t.category }}</div>{% endif %}
+          </div>
+          {% if t.description %}<div class="meta muted">{{ t.description }}</div>{% endif %}
+          <div class="extra">
+            {% if t.deadline %}
+              <span class="{{ 'deadline-overdue' if (not t.complete and t.deadline < now) else '' }}">
+                {{ t.deadline.strftime('%Y-%m-%d %H:%M') }}
+              </span>
+            {% endif %}
+            <a class="ui mini blue button" href="{{ url_for('toggle', todo_id=t.id) }}">{{ 'Uncomplete' if t.complete else 'Complete' }}</a>
+            <a class="ui mini button" href="{{ url_for('edit', todo_id=t.id) }}">Edit</a>
+            <a class="ui mini red button" href="{{ url_for('delete', todo_id=t.id) }}">Delete</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="ui message">No tasks found.</div>
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>

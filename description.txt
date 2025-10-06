@@ -1,0 +1,18 @@
+A minimal yet polished Flask + SQLAlchemy web application for managing daily tasks with filtering, priorities, categories, and deadlines.
+Implements CRUD operations, search and sorting, and a clean UI built with Semantic UI.
+Each task supports priority levels, optional deadlines, and category tagging, allowing for flexible personal workflow management.
+
+Tech stack:
+Python (Flask 3, SQLAlchemy), HTML5, Semantic UI, SQLite
+
+Features:
+
+Add, edit, delete, and toggle completion for tasks
+
+Priority levels (Low / Medium / High) and deadlines
+
+Category-based filtering and keyword search
+
+Flash messages and intuitive UI for fast task management
+
+Fully self-contained and ready for deployment on any platform
